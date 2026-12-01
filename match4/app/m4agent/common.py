@@ -21,8 +21,8 @@ def result(answer="", citations=(), confidence=0.0):
         confidence = min(1.0, max(0.0, confidence)) if math.isfinite(confidence) else 0.0
     except (ValueError, TypeError):
         confidence = 0.0
-    return {"answer": answer, "citations": citations,
-            "confidence": confidence if answer else 0.0}
+    # Match 4 grader format (organizer note 2026-12-01): only answer + source_urls (list, may be empty).
+    return {"answer": answer, "source_urls": citations}
 
 
 def atomic_json(path, payload):

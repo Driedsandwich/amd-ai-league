@@ -30,7 +30,7 @@ OTHER_PRICE = "$286.13"
 LAUNCH = "2087-06-19"
 FIXTURE_VALUES = [PRODUCT, PRICE, OTHER_PRODUCT, OTHER_PRICE, LAUNCH]
 QUESTION = "What is the price of " + PRODUCT + "?"
-EMPTY = {"answer": "", "citations": [], "confidence": 0.0}
+EMPTY = {"answer": "", "source_urls": []}
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -135,9 +135,8 @@ class Sandbox(unittest.TestCase):
         for payload in [*files.values(), *rows]:
             self.assertEqual(payload.keys(), EMPTY.keys())
             self.assertIsInstance(payload["answer"], str)
-            self.assertIsInstance(payload["citations"], list)
-            self.assertTrue(all(isinstance(citation, str) for citation in payload["citations"]))
-            self.assertIsInstance(payload["confidence"], float)
+            self.assertIsInstance(payload["source_urls"], list)
+            self.assertTrue(all(isinstance(citation, str) for citation in payload["source_urls"]))
         return files, rows
 
 
@@ -150,8 +149,7 @@ class IntegrationTests(Sandbox):
                                          "--url", origin + "/index.html", "--future-option", "ignored")
             saved = self.saved(query_id)
             self.assertEqual(saved["answer"], PRICE)
-            self.assertEqual(saved["citations"], [origin + "/prices.html"])
-            self.assertEqual(saved["confidence"], 0.93)  # Proves the stub actually answered.
+            self.assertEqual(saved["source_urls"], [origin + "/prices.html"])
             self.assertEqual(saved.keys(), EMPTY.keys())
             self.assertEqual(json.loads(proc.stdout), saved)
             self.assertLess(elapsed, 26)
@@ -178,7 +176,7 @@ class IntegrationTests(Sandbox):
         (self.site / "prices.html").unlink()
         proc, _ = self.run_app("--corpus", str(self.site), "--query", QUESTION, env=no_net)
         self.assertEqual(self.saved()["answer"], PRICE)
-        self.assertEqual(self.saved()["citations"], ["prices.html"])
+        self.assertEqual(self.saved()["source_urls"], ["prices.html"])
         self.assertEqual(json.loads(proc.stdout), self.saved())
 
     def test_json_positional_and_file_path_mode(self):
@@ -215,14 +213,13 @@ class IntegrationTests(Sandbox):
         self.assertTrue(path.exists(), "placeholder missing during inference")
         early = json.loads(path.read_text())
         self.assertIn("answer", early)
-        self.assertIn("citations", early)
+        self.assertIn("source_urls", early)
         stdout, stderr = proc.communicate(timeout=26)
         self.assertEqual(proc.returncode, 0, stderr)
         elapsed = time.monotonic() - started
         self.assertLess(elapsed, 24)
         self.assertEqual(self.saved()["answer"], PRICE)
-        self.assertEqual(self.saved()["confidence"], 0.55)
-        self.assertEqual(self.saved()["citations"], ["prices.html"])
+        self.assertEqual(self.saved()["source_urls"], ["prices.html"])
         self.assertEqual(json.loads(stdout), self.saved())
 
     def test_unreachable_loopback_returns_well_formed_refusal(self):
@@ -310,7 +307,6 @@ class IntegrationTests(Sandbox):
             self.response.write_text(text)
             self.run_app("--query", QUESTION, "--corpus", str(self.site))
             self.assertEqual(self.saved()["answer"], PRICE)
-            self.assertEqual(self.saved()["confidence"], 0.55)
 
 
 class UnitTests(unittest.TestCase):
@@ -359,14 +355,14 @@ class UnitTests(unittest.TestCase):
         passages = [{"source": "one.txt", "title": "", "text": "Name: Fable"},
                     {"source": "two.txt", "title": "", "text": "Arbor"}]
         self.assertEqual(answer.model_result('prefix ```json\n{"answer":"Fable","source":1,"confidence":2}\n```',
-                                             passages)["confidence"], 1)
+                                             passages)["source_urls"], ["one.txt"])
         self.assertIsNone(answer.model_result('{"answer":"other","source":1}', passages))
         self.assertEqual(answer.model_result('{"answer":"","source":null}', passages), EMPTY)
-        self.assertEqual(answer.model_result('{"answer":"Fable Arbor","source":[1,2]}', passages)["citations"],
+        self.assertEqual(answer.model_result('{"answer":"Fable Arbor","source":[1,2]}', passages)["source_urls"],
                          ["one.txt", "two.txt"])
         self.assertEqual(normalise(' " Some   Value. " '), "Some Value")
         self.assertEqual(first_object('noise {invalid} {"answer":"x"}'), {"answer": "x"})
-        self.assertEqual(result("x", ["p"], float("nan"))["confidence"], 0)
+        self.assertEqual(result("x", ["p"], float("nan")), {"answer": "x", "source_urls": ["p"]})
 
     def test_crawl_page_limit_and_link_ranking(self):
         visited = []

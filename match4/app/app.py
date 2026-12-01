@@ -45,9 +45,8 @@ def read_result(job, path_counts):
         except (OSError, ValueError):
             continue
         if (isinstance(saved, dict) and saved.keys() == result().keys()
-                and isinstance(saved["answer"], str) and isinstance(saved["citations"], list)
-                and all(isinstance(citation, str) for citation in saved["citations"])
-                and type(saved["confidence"]) is float):
+                and isinstance(saved["answer"], str) and isinstance(saved["source_urls"], list)
+                and all(isinstance(url, str) for url in saved["source_urls"])):
             return saved
     saved = result()
     publish(job, saved)

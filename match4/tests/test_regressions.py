@@ -33,7 +33,7 @@ class RetrievalRegressions(Sandbox):
         origin = self.start_http()
         proc, _ = self.run_app("--query", QUESTION, "--url", origin + "/index.html")
         self.assertEqual(self.saved()["answer"], PRICE)
-        self.assertEqual(self.saved()["citations"], [origin + "/prices.html"])
+        self.assertEqual(self.saved()["source_urls"], [origin + "/prices.html"])
         self.assertEqual(json.loads(proc.stdout), self.saved())
 
     def test_fetch_contains_request_read_and_parse_exceptions(self):
@@ -253,7 +253,7 @@ class StartupRegressions(Sandbox):
         wait, = map(float, waits.read_text().splitlines())
         self.assertGreater(wait, 0)
         self.assertLessEqual(wait, 0.25)
-        fallback = {"answer": PRICE, "citations": ["prices.html"], "confidence": 0.55}
+        fallback = {"answer": PRICE, "source_urls": ["prices.html"]}
         self.assertEqual([json.loads(path.read_text()) for path in paths], [fallback] * len(paths))
         self.assertEqual([json.loads(line) for line in stdout.getvalue().splitlines()], [fallback] * 2)
 
@@ -296,7 +296,7 @@ with patch.object(diagnostic, "network_available", return_value=0):
                 self.assertEqual(rows[0], {
                     "answer": "DIAG flags=--corpus,--find-id,--future,--input,--output-dir "
                               "pos=1 inkeys=question,url url=file corpus=1 net=0",
-                    "citations": ["diag"], "confidence": 0.0,
+                    "source_urls": ["diag"],
                 })
                 for private in (QUESTION, url, str(path), str(self.site), extra,
                                 "secret contents", "find_01", "item_2"):

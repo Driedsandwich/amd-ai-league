@@ -80,7 +80,8 @@ destination in a batch can be overwritten by later items.
 All destinations get an empty placeholder before retrieval or inference.
 Writes use atomic replacement and mode 0644. The final result is also emitted
 as one stdout line per item. Files and stdout carry exactly `answer` as a
-string, `citations` as an array of strings, and `confidence` as a number. Input
+string and `source_urls` as an array of strings (the format the Match 4 grader
+reads; empty when there is no answer). Input
 and top-level errors publish empty results and exit zero.
 
 With `X052_DIAG=1`, a lock-protected counter at `/tmp/x052_m4_diag.count`

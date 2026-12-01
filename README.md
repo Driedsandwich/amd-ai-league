@@ -20,7 +20,7 @@ Source code for my container entries in the lablab.ai **AMD AI League** (individ
 ## Match 4 note
 
 The detailed Match 4 harness was not published, so `match4/` follows the container contract shared by the earlier matches
-(`python3 /app/app.py`, output in `/app/output/<query-id>_output.json` with `answer` and `citations`) and accepts several
+(`python3 /app/app.py`, output in `/app/output/<find-id>_output.json` with `answer` and `source_urls`) and accepts several
 argument spellings. See `match4/DESIGN.md`.
 
 ## Testing status
