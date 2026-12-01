@@ -120,9 +120,7 @@ def fetch(url, deadline):
             encoding = response.headers.get_content_charset() or "utf-8"
             raw = b"".join(chunks).decode(encoding, errors="replace")
             is_html = "html" in content_type or bool(re.search(r"<(?:html|table|body)\b", raw, re.I))
-            page = page_from_text(raw, response.geturl(), is_html)
-            page["source"] = page["canonical"]
-            return page
+            return page_from_text(raw, response.geturl(), is_html)
     except Exception:
         # A bad URL, response or page must not discard the rest of the crawl.
         return None

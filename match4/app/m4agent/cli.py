@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-QUERY_FLAGS = ("--query", "--question", "--task", "--prompt", "--q")
-ID_FLAGS = ("--query-id", "--query_id", "--id", "--qid", "--task-id", "--task_id")
+QUERY_FLAGS = ("--query", "--question", "--task", "--prompt", "--q", "--description")
+ID_FLAGS = ("--query-id", "--query_id", "--id", "--qid", "--task-id", "--task_id", "--find-id")
 URL_FLAGS = ("--url", "--start-url", "--start_url", "--website", "--site", "--base-url", "--base_url")
 CORPUS_FLAGS = ("--corpus", "--sites", "--pages", "--web-root", "--web_root", "--root")
 INPUT_FLAGS = ("--input", "--input-file", "--input-json", "--request", "--query-file",
@@ -29,6 +29,10 @@ def is_positional_word(word):
 
 
 def scan_args(argv):
+    # Published Match 4 call: --find-id ID --description TEXT --url URL (values taken as-is).
+    grader_flags = {"--find-id", "--description", "--url"}
+    if len(argv) == 6 and set(argv[::2]) == grader_flags:
+        return list(zip(argv[::2], argv[1::2])), []
     options, positional = [], []
     words = iter(argv)
     token = next(words, None)
